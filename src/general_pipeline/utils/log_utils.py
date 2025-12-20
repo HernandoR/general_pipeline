@@ -1,4 +1,5 @@
 """日志工具模块"""
+
 import sys
 from pathlib import Path
 from typing import Optional
@@ -11,7 +12,7 @@ def setup_logger(
     level: str = "INFO",
     rotation: str = "10 GB",
     retention: int = 30,
-    format_string: Optional[str] = None
+    format_string: Optional[str] = None,
 ) -> None:
     """
     配置 Loguru 日志
@@ -23,14 +24,15 @@ def setup_logger(
     """
     # 移除默认处理器
     logger.remove()
-    
+
     # 添加控制台输出
     logger.add(
         sys.stderr,
         level=level,
-        format=format_string or "<green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>"
+        format=format_string
+        or "<green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
     )
-    
+
     # 如果指定了日志文件路径，添加文件输出
     if log_path:
         log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -39,8 +41,9 @@ def setup_logger(
             level=level,
             rotation=rotation,
             retention=f"{retention} days",
-            format=format_string or "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name}:{function}:{line} - {message}",
-            serialize=False  # 可以改为 True 输出 JSON 格式
+            format=format_string
+            or "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name}:{function}:{line} - {message}",
+            serialize=False,  # 可以改为 True 输出 JSON 格式
         )
 
 

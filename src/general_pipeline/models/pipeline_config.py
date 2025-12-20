@@ -1,4 +1,5 @@
 """产线配置模型"""
+
 from pathlib import Path
 from typing import List, Optional
 
@@ -11,8 +12,13 @@ from general_pipeline.utils.codec import Base64Codec
 
 class S3Config(BaseModel):
     """S3配置模型（集成Base64自动解码）"""
-    access_key: str = Field(..., description="S3 Access Key（支持Base64编码，前缀base64://）")
-    secret_key: str = Field(..., description="S3 Secret Key（支持Base64编码，前缀base64://）")
+
+    access_key: str = Field(
+        ..., description="S3 Access Key（支持Base64编码，前缀base64://）"
+    )
+    secret_key: str = Field(
+        ..., description="S3 Secret Key（支持Base64编码，前缀base64://）"
+    )
     endpoint: str = Field(..., description="S3服务端点")
     region: Optional[str] = Field(default=None, description="S3区域")
 
@@ -25,6 +31,7 @@ class S3Config(BaseModel):
 
 class LogConfig(BaseModel):
     """日志配置模型"""
+
     level: str = Field(default="INFO", description="日志级别")
     log_path: Optional[Path] = Field(default=None, description="日志文件路径")
     rotation: str = Field(default="10 GB", description="日志轮转规则")
@@ -33,6 +40,7 @@ class LogConfig(BaseModel):
 
 class PipelineConfig(BaseModel):
     """Pipeline核心配置模型"""
+
     # 产线唯一标识
     pipeline_id: str = Field(..., description="产线唯一标识")
     # 产线名称
@@ -44,7 +52,9 @@ class PipelineConfig(BaseModel):
     # 节点配置列表
     nodes: List[NodeConfig] = Field(..., description="所有节点配置")
     # 本地工作目录（算子代码、虚拟环境存储路径）
-    work_dir: Path = Field(default=Path("./pipeline_workspace"), description="产线本地工作目录")
+    work_dir: Path = Field(
+        default=Path("./pipeline_workspace"), description="产线本地工作目录"
+    )
     # S3配置（用于下载conda环境压缩包）
     s3_config: Optional[S3Config] = Field(default=None, description="S3连接配置")
     # 日志配置

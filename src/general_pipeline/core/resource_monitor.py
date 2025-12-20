@@ -1,4 +1,5 @@
 """资源监控模块"""
+
 import time
 from typing import Dict, Optional
 
@@ -24,16 +25,17 @@ class ResourceMonitor:
         self.monitor_gpu = monitor_gpu
         self.process: Optional[psutil.Process] = None
         self.gpu_available = False
-        
+
         try:
             self.process = psutil.Process(pid)
         except psutil.NoSuchProcess:
             logger.error(f"进程 {pid} 不存在，无法监控")
-        
+
         # 检查GPU监控是否可用
         if self.monitor_gpu:
             try:
                 import pynvml
+
                 pynvml.nvmlInit()
                 self.gpu_available = True
                 logger.info("GPU监控已启用")
@@ -62,8 +64,16 @@ class ResourceMonitor:
                 io_counters_1 = self.process.io_counters()
                 time.sleep(0.1)
                 io_counters_2 = self.process.io_counters()
-                disk_read_mb_s = (io_counters_2.read_bytes - io_counters_1.read_bytes) / (1024 * 1024) / 0.1
-                disk_write_mb_s = (io_counters_2.write_bytes - io_counters_1.write_bytes) / (1024 * 1024) / 0.1
+                disk_read_mb_s = (
+                    (io_counters_2.read_bytes - io_counters_1.read_bytes)
+                    / (1024 * 1024)
+                    / 0.1
+                )
+                disk_write_mb_s = (
+                    (io_counters_2.write_bytes - io_counters_1.write_bytes)
+                    / (1024 * 1024)
+                    / 0.1
+                )
             except (AttributeError, psutil.AccessDenied):
                 disk_read_mb_s = 0.0
                 disk_write_mb_s = 0.0
@@ -73,8 +83,12 @@ class ResourceMonitor:
                 net_io_1 = psutil.net_io_counters()
                 time.sleep(0.1)
                 net_io_2 = psutil.net_io_counters()
-                net_sent_mb_s = (net_io_2.bytes_sent - net_io_1.bytes_sent) / (1024 * 1024) / 0.1
-                net_recv_mb_s = (net_io_2.bytes_recv - net_io_1.bytes_recv) / (1024 * 1024) / 0.1
+                net_sent_mb_s = (
+                    (net_io_2.bytes_sent - net_io_1.bytes_sent) / (1024 * 1024) / 0.1
+                )
+                net_recv_mb_s = (
+                    (net_io_2.bytes_recv - net_io_1.bytes_recv) / (1024 * 1024) / 0.1
+                )
             except (AttributeError, psutil.AccessDenied):
                 net_sent_mb_s = 0.0
                 net_recv_mb_s = 0.0
@@ -86,7 +100,7 @@ class ResourceMonitor:
                 "disk_write_mb_s": round(disk_write_mb_s, 2),
                 "net_sent_mb_s": round(net_sent_mb_s, 2),
                 "net_recv_mb_s": round(net_recv_mb_s, 2),
-                **self._get_gpu_usage()
+                **self._get_gpu_usage(),
             }
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) as e:
             logger.warning(f"获取进程 {self.pid} 资源使用失败: {e}")
@@ -96,27 +110,34 @@ class ResourceMonitor:
         """获取GPU使用情况"""
         if not self.gpu_available:
             return {}
-        
+
         try:
             import pynvml
+
             device_count = pynvml.nvmlDeviceGetCount()
             gpu_usage = {}
-            
+
             for i in range(device_count):
                 handle = pynvml.nvmlDeviceGetHandleByIndex(i)
                 util = pynvml.nvmlDeviceGetUtilizationRates(handle)
                 mem_info = pynvml.nvmlDeviceGetMemoryInfo(handle)
-                
+
                 gpu_usage[f"gpu_{i}_util"] = util.gpu
-                gpu_usage[f"gpu_{i}_mem_used_mb"] = round(mem_info.used / (1024 * 1024), 2)
-                gpu_usage[f"gpu_{i}_mem_total_mb"] = round(mem_info.total / (1024 * 1024), 2)
-            
+                gpu_usage[f"gpu_{i}_mem_used_mb"] = round(
+                    mem_info.used / (1024 * 1024), 2
+                )
+                gpu_usage[f"gpu_{i}_mem_total_mb"] = round(
+                    mem_info.total / (1024 * 1024), 2
+                )
+
             return gpu_usage
         except Exception as e:
             logger.warning(f"获取GPU使用失败: {e}")
             return {}
 
-    def log_resource_usage(self, pipeline_id: str, node_id: str, operator_id: str) -> None:
+    def log_resource_usage(
+        self, pipeline_id: str, node_id: str, operator_id: str
+    ) -> None:
         """
         记录资源使用情况到日志
         :param pipeline_id: 产线ID

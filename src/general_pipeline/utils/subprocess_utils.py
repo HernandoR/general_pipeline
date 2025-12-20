@@ -1,4 +1,5 @@
 """子进程执行工具模块"""
+
 import os
 import signal
 import subprocess
@@ -22,7 +23,7 @@ def run_cmd(
 ) -> Tuple[int, str, str]:
     """
     通用命令执行函数
-    
+
     :param command: 要执行的命令（字符串或列表）
     :param cwd: 工作目录
     :param env: 环境变量
@@ -36,7 +37,7 @@ def run_cmd(
     exec_env = os.environ.copy()
     if env:
         exec_env.update(env)
-    
+
     try:
         if capture_output:
             result = subprocess.run(
@@ -47,7 +48,7 @@ def run_cmd(
                 text=True,
                 shell=shell,
                 timeout=timeout,
-                check=check
+                check=check,
             )
             return result.returncode, result.stdout, result.stderr
         else:
@@ -57,7 +58,7 @@ def run_cmd(
                 env=exec_env,
                 shell=shell,
                 timeout=timeout,
-                check=check
+                check=check,
             )
             return result.returncode, "", ""
     except subprocess.TimeoutExpired as e:
@@ -81,7 +82,7 @@ def run_cmd_stream(
 ) -> int:
     """
     流式执行命令并实时输出
-    
+
     :param command: 要执行的命令
     :param cwd: 工作目录
     :param env: 环境变量
@@ -94,7 +95,7 @@ def run_cmd_stream(
     exec_env = os.environ.copy()
     if env:
         exec_env.update(env)
-    
+
     try:
         process = subprocess.Popen(
             command,
@@ -103,18 +104,18 @@ def run_cmd_stream(
             env=exec_env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True
+            text=True,
         )
-        
+
         start_time = time.time()
-        
+
         # 实时读取输出
         while True:
             # 检查进程是否结束
             retcode = process.poll()
             if retcode is not None:
                 break
-            
+
             # 检查超时
             if timeout and (time.time() - start_time) > timeout:
                 logger.error(f"命令执行超时（{timeout}秒），强制终止")
@@ -123,20 +124,20 @@ def run_cmd_stream(
                 if process.poll() is None:
                     process.kill()
                 return -1
-            
+
             # 读取输出
             line = process.stdout.readline()
             if line:
                 if on_output:
                     on_output(line.rstrip())
-        
+
         # 读取剩余输出
         for line in process.stdout:
             if on_output:
                 on_output(line.rstrip())
-        
+
         return process.returncode
-        
+
     except Exception as e:
         logger.error(f"流式命令执行异常: {command}, error={e}")
         return -1

@@ -1,10 +1,12 @@
 """Base64 编解码工具模块，用于敏感信息保护"""
+
 import base64
 from typing import Optional
 
 
 class Base64Codec:
     """Base64编解码工具类"""
+
     ENCODE_PREFIX = "base64://"  # 编码字段前缀标识
 
     @staticmethod
@@ -30,6 +32,6 @@ class Base64Codec:
         if not encoded_str or not encoded_str.startswith(Base64Codec.ENCODE_PREFIX):
             return encoded_str  # 非编码串直接返回
         # 去除前缀后解码
-        raw_encoded = encoded_str[len(Base64Codec.ENCODE_PREFIX):]
+        raw_encoded = encoded_str[len(Base64Codec.ENCODE_PREFIX) :]
         decoded_bytes = base64.b64decode(raw_encoded)
         return decoded_bytes.decode("utf-8")
