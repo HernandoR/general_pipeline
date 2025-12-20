@@ -54,7 +54,7 @@ class HierarchicalConfigLoader:
         # 使用OmegaConf加载YAML文件
         config = OmegaConf.load(pipeline_file)
 
-        return OmegaConf.to_container(config, resolve=True)
+        return OmegaConf.to_container(config, resolve=True)  # type: ignore
 
     def load_node_config(self, node_id: str, version: str) -> Dict[str, Any]:
         """
@@ -78,7 +78,7 @@ class HierarchicalConfigLoader:
 
         # 使用OmegaConf加载YAML文件
         config = OmegaConf.load(node_file)
-        config_dict = OmegaConf.to_container(config, resolve=True)
+        config_dict: dict = OmegaConf.to_container(config, resolve=True)  # type: ignore
 
         # 如果配置有嵌套结构（例如 node_1:），提取内容
         if node_id in config_dict:
@@ -108,7 +108,7 @@ class HierarchicalConfigLoader:
 
         # 使用OmegaConf加载YAML文件
         config = OmegaConf.load(operator_file)
-        config_dict = OmegaConf.to_container(config, resolve=True)
+        config_dict: dict = OmegaConf.to_container(config, resolve=True)  # type: ignore
 
         # 如果配置有嵌套结构（例如 example_operator_1:），提取内容
         if operator_id in config_dict:
